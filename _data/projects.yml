@@ -5,18 +5,38 @@
 # 页面加载后会由 assets/js/site.js 调 GitHub API 自动刷新；
 # 想关掉刷新就把 _config.yml 里的 projects.refresh 改成 false。
 #
-# featured: true 的卡片会占两栏（宽卡），用来突出重点项目。
+# featured: true 用青色高亮这张卡，用来突出重点。
 
 - name: Token Dashboard
   repo: astrbot_plugin_token_dashboard
   description: 在 AstrBot 接入不同平台跑 Agent Bot 时，记录并查看每一次调用的 Token 用量与命中率。
   language: Python
   color: "#3572A5"
-  stars: 1
+  stars: 2
   forks: 1
   updated: 2026-11-03
   tags: [AstrBot, 插件, Token 统计]
   featured: true
+
+- name: CS-MCP
+  repo: cs-mcp
+  description: 把 CS2 赛事数据做成 8 个 MCP tool，Claude / Cursor / AstrBot 都能直接调。
+  language: Rust
+  color: "#dea584"
+  stars: 0
+  forks: 0
+  updated: 2026-11-09
+  tags: [MCP, Rust, CS2, AstrBot]
+
+- name: Campus Life Tools
+  repo: Campus_Life_Tools
+  description: 校园电费一键充值 + 燃气余额查询与自动推送，附带一个本地网页面板。
+  language: Python
+  color: "#3572A5"
+  stars: 0
+  forks: 0
+  updated: 2026-11-24
+  tags: [校园, 自动化, 电费, 燃气]
 
 - name: 4K Otogeme
   repo: 4K-otogeme
@@ -25,7 +45,7 @@
   color: "#3178c6"
   stars: 0
   forks: 0
-  updated: 2026-11-03
+  updated: 2026-11-11
   tags: [音游, Web Audio, Canvas]
 
 - name: Cloud Computing Lab
@@ -35,19 +55,9 @@
   color: "#3572A5"
   stars: 0
   forks: 0
-  updated: 2026-11-02
+  updated: 2026-11-27
   tags: [课程实验, 云服务]
 
-- name: CS-MCP
-  repo: CS-MCP
-  description: 一个用于让bot能实时读取CS赛事相关信息的AstrBot插件
-  language: python and rust
-  color: "#D172A5"
-  stars: 0
-  forks: 0
-  updated: 2026-11-8
-  tags: [AstrBot, 插件, CS赛事]
-  
 - name: Heluowen.github.io
   repo: Heluowen.github.io
   description: 就是你现在看到的这个主页，Jekyll + 深色毛玻璃，背景图可换。
@@ -55,7 +65,6 @@
   color: "#c6538c"
   stars: 0
   forks: 0
-  updated: 2023-09-17
+  updated: 2026-11-27
   tags: [Jekyll, GitHub Pages, 主页]
   url: https://heluowen.github.io
-
