@@ -18,7 +18,7 @@ avatar: /images/avatar.jpg
 github_username: Heluowen
 
 # 首屏技能 / 兴趣小标签
-tags:
+skills:
   - Python
   - TypeScript
   - Rust

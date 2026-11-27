@@ -8,9 +8,9 @@
         <p class="hero__tagline">{{ site.description }}</p>
         <p class="hero__intro">{{ site.intro }}</p>
 
-        {% if site.tags %}
+        {% if site.skills %}
         <ul class="chips">
-          {% for t in site.tags %}
+          {% for t in site.skills %}
           <li class="chip">{{ t }}</li>
           {% endfor %}
         </ul>
