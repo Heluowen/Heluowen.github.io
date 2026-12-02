@@ -115,6 +115,7 @@ function loadPosts() {
         date,
         data: parsed.data,
         title: parsed.data.title || titleize(slug),
+        series: parsed.data.series || null,
         body: parsed.content
       };
     })
@@ -133,16 +134,22 @@ const site = {
     url: p.url,
     title: p.title,
     date: p.date,
-    excerpt: p.data.excerpt || ""
+    series: p.series,
+    excerpt: p.data.excerpt || "",
+    content: ""
   }))
 };
 
 /* 文章正文（需要 Liquid + Markdown 两步） */
 async function postHtml(post) {
-  const liquid = await renderLiquid(post.body, { site, page: { ...post.data, title: post.title, date: post.date } });
+  const liquid = await renderLiquid(post.body, {
+    site,
+    page: { ...post.data, title: post.title, date: post.date, url: post.url }
+  });
   const html = md.render(liquid);
   const firstP = (html.match(/<p[^>]*>([\s\S]*?)<\/p>/i) || [])[1];
   post.excerptHtml = firstP || html.replace(/<pre[\s\S]*?<\/pre>/gi, "").trim();
+  post.renderedHtml = html;
   return html;
 }
 
@@ -159,7 +166,7 @@ async function buildPage({ layout, page, content, outFile }) {
   let currentLayout = layout;
   let depth = 0;
 
-  while (currentLayout && depth < 6) {
+  while (currentLayout && currentLayout !== "null" && depth < 6) {
     const raw = read(path.join("_layouts", `${currentLayout}.html`));
     const fm = frontMatter(raw);
     body = await renderLiquid(fm.content, { site, page, content: body, layout: fm.data || {} });
@@ -193,70 +200,137 @@ async function build() {
     }
   }
 
+  /* 第一遍渲染所有文章正文，准备完整 site.posts（含 excerpt、content、series） */
+  for (const post of posts) {
+    await postHtml(post);
+  }
+
+  site.posts = posts.map((p) => ({
+    url: p.url,
+    title: p.title,
+    date: p.date,
+    series: p.series,
+    excerpt: p.excerptHtml || "",
+    content: p.renderedHtml || ""
+  }));
+
+  const builtPages = [];
+
   /* 首页 */
   const home = frontMatter(read("index.html"));
-  const homeContent = await renderLiquid(home.content, { site, page: home.data });
-  await buildPage({
-    layout: home.data.layout || "default",
-    page: { ...home.data, url: "/" },
-    content: homeContent,
-    outFile: "index.html"
-  });
+  const homeContent = await renderLiquid(home.content, { site, page: { ...home.data, url: "/" } });
+  builtPages.push(
+    await buildPage({
+      layout: home.data.layout || "default",
+      page: { ...home.data, url: "/" },
+      content: homeContent,
+      outFile: "index.html"
+    })
+  );
 
-  /* 普通页面（about.md） */
+  /* 关于页（about.md） */
   if (exists("about.md")) {
     const page = frontMatter(read("about.md"));
     const liquid = await renderLiquid(page.content, {
       site,
       page: { ...page.data, url: "/about/" }
     });
-    await buildPage({
-      layout: page.data.layout || "page",
-      page: { ...page.data, url: "/about/" },
-      content: md.render(liquid),
-      outFile: "about/index.html"
-    });
+    builtPages.push(
+      await buildPage({
+        layout: page.data.layout || "page",
+        page: { ...page.data, url: "/about/" },
+        content: md.render(liquid),
+        outFile: "about/index.html"
+      })
+    );
   }
 
-  /* 文章 */
-  for (const post of posts) {
-    const html = await postHtml(post);
-    await buildPage({
-      layout: post.data.layout || "post",
-      page: { ...post.data, title: post.title, date: post.date, url: post.url },
-      content: html,
-      outFile: path.join(post.slug, "index.html")
+  /* 归档页（archives.html） */
+  if (exists("archives.html")) {
+    const page = frontMatter(read("archives.html"));
+    const rendered = await renderLiquid(page.content, {
+      site,
+      page: { ...page.data, url: "/archives/" }
     });
+    builtPages.push(
+      await buildPage({
+        layout: page.data.layout || "page",
+        page: { ...page.data, url: "/archives/" },
+        content: rendered,
+        outFile: "archives/index.html"
+      })
+    );
   }
 
-  /* 首页文章摘要需要 post.excerpt，重新渲染一次首页 */
-  site.posts = posts.map((p) => ({
-    url: p.url,
-    title: p.title,
-    date: p.date,
-    excerpt: p.excerptHtml || ""
-  }));
-  const homeContent2 = await renderLiquid(home.content, { site, page: home.data });
-  await buildPage({
-    layout: home.data.layout || "default",
-    page: { ...home.data, url: "/" },
-    content: homeContent2,
-    outFile: "index.html"
-  });
+  /* 站内搜索索引（search.json） */
+  if (exists("search.json")) {
+    const page = frontMatter(read("search.json"));
+    const rendered = await renderLiquid(page.content, {
+      site,
+      page: { ...page.data, url: "/search.json" }
+    });
+    fs.writeFileSync(path.join(OUT, "search.json"), rendered.trim(), "utf8");
+    builtPages.push("search.json");
+  }
 
-  /* 404 */
-  fs.writeFileSync(
-    path.join(OUT, "404.html"),
-    `<!DOCTYPE html><meta charset="utf-8"><title>404</title>` +
-      `<body style="background:#06070b;color:#e9ecf5;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">` +
-      `<div style="text-align:center"><h1 style="font-size:64px;margin:0">404</h1><p>页面不存在</p>` +
-      `<a style="color:#22d3ee" href="/">← 回首页</a></div></body>`,
-    "utf8"
-  );
+  /* 文章页（附带与 Jekyll 一致的 previous=较旧一篇 / next=较新一篇） */
+  for (let i = 0; i < posts.length; i++) {
+    const post = posts[i];
+    const prevPost = posts[i + 1]
+      ? { url: posts[i + 1].url, title: posts[i + 1].title, date: posts[i + 1].date }
+      : null;
+    const nextPost = posts[i - 1]
+      ? { url: posts[i - 1].url, title: posts[i - 1].title, date: posts[i - 1].date }
+      : null;
 
-  const pages = ["index.html", "about/index.html", ...posts.map((p) => `${p.slug}/index.html`), "style.css"];
+    builtPages.push(
+      await buildPage({
+        layout: post.data.layout || "post",
+        page: {
+          ...post.data,
+          title: post.title,
+          date: post.date,
+          url: post.url,
+          series: post.series,
+          previous: prevPost,
+          next: nextPost
+        },
+        content: post.renderedHtml,
+        outFile: path.join(post.slug, "index.html")
+      })
+    );
+  }
+
+  /* 404 页（优先使用仓库 404.html） */
+  if (exists("404.html")) {
+    const page = frontMatter(read("404.html"));
+    const rendered = await renderLiquid(page.content, {
+      site,
+      page: { ...page.data, url: "/404.html" }
+    });
+    builtPages.push(
+      await buildPage({
+        layout: page.data.layout || "default",
+        page: { ...page.data, url: "/404.html" },
+        content: rendered,
+        outFile: "404.html"
+      })
+    );
+  } else {
+    fs.writeFileSync(
+      path.join(OUT, "404.html"),
+      `<!DOCTYPE html><meta charset="utf-8"><title>404</title>` +
+        `<body style="background:#06070b;color:#e9ecf5;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">` +
+        `<div style="text-align:center"><h1 style="font-size:64px;margin:0">404</h1><p>页面不存在</p>` +
+        `<a style="color:#7dd3fc" href="/">← 回首页</a></div></body>`,
+      "utf8"
+    );
+    builtPages.push("404.html");
+  }
+
+  builtPages.push("style.css");
   console.log(`已构建到 ${path.relative(process.cwd(), OUT)}`);
-  pages.forEach((p) => console.log("  · " + p));
+  builtPages.forEach((p) => console.log("  · " + p));
 }
 
 /* ---------------- 本地服务 ---------------- */
@@ -280,13 +354,19 @@ function serve() {
     .createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
       let file = path.join(OUT, urlPath);
+      let status = 200;
       if (urlPath.endsWith("/")) file = path.join(file, "index.html");
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         const alt = path.join(file, "index.html");
-        file = fs.existsSync(alt) ? alt : path.join(OUT, "404.html");
+        if (fs.existsSync(alt)) {
+          file = alt;
+        } else {
+          file = path.join(OUT, "404.html");
+          status = 404;
+        }
       }
       const ext = path.extname(file).toLowerCase();
-      res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream" });
+      res.writeHead(status, { "Content-Type": TYPES[ext] || "application/octet-stream" });
       fs.createReadStream(file).pipe(res);
     })
     .listen(PORT, () => {

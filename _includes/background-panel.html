@@ -1,14 +1,69 @@
 <div class="panel" id="bgPanel" hidden>
       <div class="panel__head">
-        <strong>背景设置</strong>
+        <strong>背景与氛围</strong>
         <button class="panel__close" id="bgClose" type="button" aria-label="关闭">✕</button>
       </div>
 
+      {% if site.appearance.background.presets %}
+      <div class="panel__section">
+        <div class="panel__label-row">
+          <span>精选壁纸画廊</span>
+          <label class="panel__toggle">
+            <input type="checkbox" id="bgAutoColor" checked />
+            <span>换图自动配色</span>
+          </label>
+        </div>
+        <div class="gallery" id="bgGallery">
+          {% for item in site.appearance.background.presets %}
+          <button type="button"
+                  class="gallery__item{% if item.image == '' %} gallery__item--aurora{% endif %}"
+                  data-bg="{{ item.image | default: '' }}"
+                  data-overlay="{{ item.overlay | default: 28 }}"
+                  data-accent="{{ item.accent | default: '' }}"
+                  data-alt="{{ item.accent_alt | default: '' }}"
+                  title="{{ item.name }}">
+            {% if item.image and item.image != "" %}
+            <span class="gallery__thumb" style="background-image: url('{{ item.image | relative_url }}');"></span>
+            {% else %}
+            <span class="gallery__thumb gallery__thumb--aurora"></span>
+            {% endif %}
+            <span class="gallery__name">{{ item.name }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
       <label class="panel__drop" for="bgFile">
         <input type="file" id="bgFile" accept="image/*" hidden />
-        <span class="panel__drop-title">选择一张本地图片</span>
-        <span class="panel__drop-sub">即时预览，只存在这台浏览器里</span>
+        <span class="panel__drop-title">或拖入 / 选择一张本地图片</span>
+        <span class="panel__drop-sub">即时交叉淡入预览，仅保存在当前浏览器</span>
       </label>
+
+      <div class="panel__section">
+        <div class="panel__label-row">
+          <span>主题氛围色</span>
+          <button class="panel__mini-btn" id="bgExtract" type="button">✦ 从壁纸取色</button>
+        </div>
+        <div class="swatches" id="bgSwatches">
+          <button type="button" class="swatch" data-accent="#7dd3fc" data-alt="#c084fc" title="星雾蓝紫">
+            <i style="background: linear-gradient(135deg, #7dd3fc, #c084fc);"></i>
+            <span>星雾</span>
+          </button>
+          <button type="button" class="swatch" data-accent="#5eead4" data-alt="#60a5fa" title="薄荷海风">
+            <i style="background: linear-gradient(135deg, #5eead4, #60a5fa);"></i>
+            <span>海风</span>
+          </button>
+          <button type="button" class="swatch" data-accent="#f9a8d4" data-alt="#c4b5fd" title="暮樱梦紫">
+            <i style="background: linear-gradient(135deg, #f9a8d4, #c4b5fd);"></i>
+            <span>暮樱</span>
+          </button>
+          <button type="button" class="swatch" data-accent="#fcd34d" data-alt="#fb7185" title="余晖琥珀">
+            <i style="background: linear-gradient(135deg, #fcd34d, #fb7185);"></i>
+            <span>余晖</span>
+          </button>
+        </div>
+      </div>
 
       <div class="panel__row">
         <label for="bgOverlay">遮罩浓度</label>
@@ -23,15 +78,16 @@
       </div>
 
       <div class="panel__actions">
-        <button id="bgCopy" type="button" class="panel__btn panel__btn--primary">复制配置</button>
-        <button id="bgClear" type="button" class="panel__btn">清空图片</button>
+        <button id="bgClear" type="button" class="panel__btn">切到星云</button>
         <button id="bgReset" type="button" class="panel__btn">恢复默认</button>
       </div>
 
-      <p class="panel__hint" id="bgHint">
-        想让所有访客都看到：把图片放进 <code>images/backgrounds/</code>，
-        再用下面这 <strong>三行</strong>替换 <code>_config.yml</code> 里
-        <code>appearance:</code> → <code>background:</code> 下的同名三行。
-      </p>
-      <pre class="panel__code" id="bgCode"></pre>
+      <details class="panel__dev">
+        <summary>站长配置 · 导出到 <code>_config.yml</code></summary>
+        <p class="panel__hint" id="bgHint">
+          把图片放进 <code>images/backgrounds/</code>，再把下面配置同步到 <code>_config.yml</code> 的 <code>appearance:</code> 下即可对所有访客生效。
+        </p>
+        <pre class="panel__code" id="bgCode"></pre>
+        <button id="bgCopy" type="button" class="panel__btn panel__btn--primary panel__copy">复制 YAML 配置</button>
+      </details>
     </div>

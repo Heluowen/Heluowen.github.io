@@ -2,22 +2,99 @@
 layout: default
 ---
 
-<article class="article">
-  <header class="article__head">
-    <a class="article__back" href="{{ site.baseurl }}/">← 返回首页</a>
-    <h1>{{ page.title }}</h1>
-    {% if page.date %}
-    <time class="article__date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>
+<div class="article-shell">
+  <article class="article">
+    <div class="article__card glass">
+      <header class="article__head">
+        <div class="article__crumb">
+          <a class="article__back" href="{{ site.baseurl }}/">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"></path></svg>
+            返回首页
+          </a>
+          {% if page.series and page.series != "" %}
+          <span class="article__series-pill">✦ 系列 · {{ page.series }}</span>
+          {% endif %}
+        </div>
+        <h1>{{ page.title }}</h1>
+        <div class="article__meta">
+          {% if page.date %}
+          <time class="article__date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>
+          {% endif %}
+          <span class="article__readtime" id="readTime" hidden></span>
+        </div>
+      </header>
+
+      {% if page.series and page.series != "" %}
+      {% assign series_posts = site.posts | where: "series", page.series | reverse %}
+      {% if series_posts.size > 1 %}
+      <nav class="series-box" aria-label="系列文章目录">
+        <div class="series-box__head">
+          <span class="series-box__title">✦ {{ page.series }}</span>
+          <span class="series-box__count">共 {{ series_posts.size }} 篇连载</span>
+        </div>
+        <ol class="series-box__list">
+          {% for sp in series_posts %}
+          <li class="series-box__item{% if sp.url == page.url %} is-current{% endif %}">
+            {% if sp.url == page.url %}
+            <span class="series-box__current">
+              <span class="series-box__num">{{ forloop.index }}</span>
+              <span class="series-box__name">{{ sp.title }}</span>
+              <span class="series-box__tag">当前阅读</span>
+            </span>
+            {% else %}
+            <a class="series-box__link" href="{{ site.baseurl }}{{ sp.url }}">
+              <span class="series-box__num">{{ forloop.index }}</span>
+              <span class="series-box__name">{{ sp.title }}</span>
+              <time class="series-box__date">{{ sp.date | date: "%m.%d" }}</time>
+            </a>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </nav>
+      {% endif %}
+      {% endif %}
+
+      <div class="article__body" id="articleBody">
+        {{ content }}
+      </div>
+    </div>
+
+    {% if page.previous or page.next %}
+    <nav class="post-nav" aria-label="相邻文章导航">
+      {% if page.previous %}
+      <a class="post-nav__card post-nav__card--prev" href="{{ site.baseurl }}{{ page.previous.url }}">
+        <span class="post-nav__label">← 上一篇</span>
+        <span class="post-nav__title">{{ page.previous.title }}</span>
+        <time class="post-nav__date">{{ page.previous.date | date: "%Y.%m.%d" }}</time>
+      </a>
+      {% else %}
+      <span class="post-nav__spacer" aria-hidden="true"></span>
+      {% endif %}
+
+      {% if page.next %}
+      <a class="post-nav__card post-nav__card--next" href="{{ site.baseurl }}{{ page.next.url }}">
+        <span class="post-nav__label">下一篇 →</span>
+        <span class="post-nav__title">{{ page.next.title }}</span>
+        <time class="post-nav__date">{{ page.next.date | date: "%Y.%m.%d" }}</time>
+      </a>
+      {% endif %}
+    </nav>
     {% endif %}
-  </header>
 
-  <div class="article__body">
-    {{ content }}
-  </div>
+    <footer class="article__foot">
+      <a class="pill-link" href="{{ site.baseurl }}/archives/">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"></path></svg>
+        全部归档
+      </a>
+      <button class="pill-link" type="button" id="backToTop">
+        回到顶部
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M5 12l7-7 7 7"></path></svg>
+      </button>
+    </footer>
 
-  <footer class="article__foot">
-    <a href="{{ site.baseurl }}/">← 回到首页</a>
-  </footer>
+    {% include disqus.html %}
+  </article>
 
-  {% include disqus.html %}
-</article>
+  <aside class="toc" id="articleToc" aria-label="文章目录" hidden></aside>
+</div>

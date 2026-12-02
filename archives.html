@@ -1,0 +1,38 @@
+---
+layout: page
+title: 归档
+permalink: /archives/
+---
+
+<div class="archive-bar">
+  <span class="archive-bar__stat">共 <strong>{{ site.posts | size }}</strong> 篇随笔</span>
+  <div class="archive-bar__actions">
+    <button type="button" class="archive-bar__btn" data-open-cmdk>搜索文章 ⌘K</button>
+    <a class="archive-bar__btn" href="{{ site.baseurl }}/feed.xml">RSS ↗</a>
+  </div>
+</div>
+
+<div class="timeline">
+  {% assign cur_year = "" %}
+  {% for post in site.posts %}
+    {% assign post_year = post.date | date: "%Y" %}
+    {% if post_year != cur_year %}
+      {% unless cur_year == "" %}</ul></section>{% endunless %}
+      {% assign cur_year = post_year %}
+      <section class="timeline__year">
+        <h2 class="timeline__heading">{{ cur_year }}</h2>
+        <ul class="timeline__list">
+    {% endif %}
+          <li class="timeline__item">
+            <a class="timeline__link" href="{{ site.baseurl }}{{ post.url }}">
+              <time class="timeline__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time>
+              <span class="timeline__main">
+                <span class="timeline__title">{{ post.title }}</span>
+                {% if post.series and post.series != "" %}<span class="timeline__series">{{ post.series }}</span>{% endif %}
+              </span>
+              <span class="timeline__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+  {% endfor %}
+  {% unless cur_year == "" %}</ul></section>{% endunless %}
+</div>

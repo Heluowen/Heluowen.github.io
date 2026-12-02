@@ -4,7 +4,7 @@
         <a class="section__more" href="https://github.com/{{ site.github_username }}?tab=repositories" target="_blank" rel="noopener">全部仓库 ↗</a>
       </div>
 
-      <div class="grid">
+      <div class="grid grid--bento">
         {% for p in site.data.projects %}
           {% assign proj_url = p.url %}
           {% if proj_url == nil or proj_url == "" %}
@@ -15,6 +15,10 @@
              target="_blank" rel="noopener"
              data-repo="{{ p.repo }}">
             <span class="proj__spot" aria-hidden="true"></span>
+
+            {% if p.featured %}
+            <span class="proj__badge">✦ 精选项目</span>
+            {% endif %}
 
             <h3 class="proj__name">
               {{ p.name }}
@@ -32,7 +36,7 @@
             <div class="proj__meta">
               <span class="lang"><i style="background: {{ p.color | default: '#8b93a7' }};"></i>{{ p.language }}</span>
               <span class="proj__stat" data-field="stars">★ {{ p.stars | default: 0 }}</span>
-              <span class="proj__stat" data-field="updated">{{ p.updated }}</span>
+              <span class="proj__stat" data-field="updated">{{ p.updated | date: "%Y-%m-%d" }}</span>
             </div>
           </a>
         {% endfor %}

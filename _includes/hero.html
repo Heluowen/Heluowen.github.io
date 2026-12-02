@@ -4,6 +4,13 @@
           <img src="{{ site.avatar }}" alt="{{ site.name }}" width="104" height="104" loading="eager" />
         </div>
 
+        {% if site.status and site.status != "" %}
+        <div class="hero__status">
+          <span class="hero__status-dot" aria-hidden="true"></span>
+          <span>{{ site.status }}</span>
+        </div>
+        {% endif %}
+
         <h1 class="hero__name">{{ site.name }}</h1>
         <p class="hero__tagline">{{ site.description }}</p>
         <p class="hero__intro">{{ site.intro }}</p>

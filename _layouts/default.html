@@ -13,9 +13,9 @@
     <script>document.documentElement.classList.add('js');</script>
     <style>
       :root {
-        --accent: {{ site.appearance.accent | default: "#22d3ee" }};
-        --accent-2: {{ site.appearance.accent_alt | default: "#a855f7" }};
-        --bg-overlay: {{ site.appearance.background.overlay | default: 62 }};
+        --accent: {{ site.appearance.accent | default: "#7dd3fc" }};
+        --accent-2: {{ site.appearance.accent_alt | default: "#c084fc" }};
+        --bg-overlay: {{ site.appearance.background.overlay | default: 28 }};
         --bg-blur: {{ site.appearance.background.blur | default: 0 }}px;
         --glass-blur: {{ site.appearance.glass.blur | default: 26 }}px;
         --glass-alpha: {{ site.appearance.glass.opacity | default: 6 }};
@@ -26,9 +26,16 @@
 
   <body class="{% if page.layout == 'post' %}is-post{% endif %}{% if bg_img and bg_img != '' %} has-bg-image{% endif %}{% unless site.appearance.motion %} no-motion{% endunless %}">
 
-    <!-- 背景层：照片 → 星云光斑 → 颗粒 → 压暗遮罩 → 渐隐 -->
+    {% if page.layout == 'post' %}
+    <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+    {% endif %}
+
+    <!-- 背景层：双层淡入壁纸 → 星云光斑 → 颗粒 → 压暗遮罩 → 渐隐 -->
     <div class="bg" aria-hidden="true">
-      <div class="bg__photo" id="bgPhoto"></div>
+      <div class="bg__stage" id="bgStage">
+        <div class="bg__photo is-active" id="bgPhoto"></div>
+        <div class="bg__photo bg__photo--alt" id="bgPhotoAlt"></div>
+      </div>
       <div class="bg__aurora">
         <span class="blob blob--cyan"></span>
         <span class="blob blob--violet"></span>
@@ -43,13 +50,22 @@
     <header class="nav" id="nav">
       <div class="nav__inner">
         <a class="nav__brand" href="{{ site.baseurl }}/">
-          <img src="{{ site.avatar }}" alt="" width="32" height="32" />
+          <img src="{{ site.avatar }}" alt="" width="44" height="44" />
           <span>{{ site.name }}</span>
         </a>
-        <nav class="nav__links">
+        <nav class="nav__links" aria-label="主导航">
           <a href="{{ site.baseurl }}/#projects">项目</a>
           <a href="{{ site.baseurl }}/#posts">博客</a>
-          <a href="{{ site.baseurl }}/about/">关于</a>
+          <a href="{{ site.baseurl }}/archives/"{% if page.url == '/archives/' %} class="is-active"{% endif %}>归档</a>
+          <a href="{{ site.baseurl }}/about/"{% if page.url == '/about/' %} class="is-active"{% endif %}>关于</a>
+          <button class="nav__search" type="button" data-open-cmdk aria-label="站内搜索（Ctrl+K）" title="站内搜索与指令（Ctrl+K）">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <span class="nav__search-label">搜索</span>
+            <kbd>⌘K</kbd>
+          </button>
           <a class="nav__gh" href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener">
             {% include icon-github.html %} GitHub
           </a>
@@ -63,23 +79,66 @@
 
     {% include footer.html %}
 
-    <button class="gear" id="gear" type="button" aria-label="背景设置" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3.2"></circle>
-        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9v.09A1.7 1.7 0 0 0 20.86 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"></path>
-      </svg>
-    </button>
+    <div class="fab-group">
+      <button class="fab fab--pure" id="pureToggle" type="button" aria-label="赏图模式" aria-pressed="false" title="赏图模式（隐藏卡片欣赏壁纸）">
+        <svg class="icon-eye-open" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.2 12s3.6-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.6 6.5-9.8 6.5-9.8-6.5-9.8-6.5Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg class="icon-eye-off" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3l18 18"></path>
+          <path d="M10.6 10.6a2.8 2.8 0 0 0 3.8 3.8"></path>
+          <path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.2 0 9.8 7 9.8 7a17.2 17.2 0 0 1-3.1 4"></path>
+          <path d="M6.6 6.7C4 8.5 2.2 12 2.2 12s3.6 7 9.8 7a10 10 0 0 0 3.7-.7"></path>
+        </svg>
+      </button>
+
+      <button class="fab gear" id="gear" type="button" aria-label="背景与氛围设置" aria-expanded="false" title="背景与氛围设置">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9v.09A1.7 1.7 0 0 0 20.86 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"></path>
+        </svg>
+      </button>
+    </div>
 
     {% include background-panel.html %}
+    {% include cmdk.html %}
 
     <script>
       window.SITE = {
+        baseurl: "{{ site.baseurl }}",
         github: "{{ site.github_username }}",
         refresh: {{ site.projects.refresh | jsonify }},
-        motion: {{ site.appearance.motion | jsonify }}
+        motion: {{ site.appearance.motion | jsonify }},
+        accent: "{{ site.appearance.accent | default: '#7dd3fc' }}",
+        accentAlt: "{{ site.appearance.accent_alt | default: '#c084fc' }}",
+        defaultBg: "{{ bg_img | default: '' }}"
       };
     </script>
     <script src="{{ site.baseurl }}/assets/js/site.js" defer></script>
+
+    {% if page.math %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.getElementById('articleBody') || document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]});"></script>
+    {% endif %}
+
+    {% if page.mermaid %}
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose" });
+      document.querySelectorAll("code.language-mermaid").forEach(function (el) {
+        var host = el.closest(".code-box") || el.closest("pre");
+        if (!host) return;
+        var div = document.createElement("div");
+        div.className = "mermaid";
+        div.textContent = el.textContent;
+        host.replaceWith(div);
+      });
+      mermaid.run();
+    </script>
+    {% endif %}
 
     {% include analytics.html %}
   </body>

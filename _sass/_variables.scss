@@ -1,6 +1,5 @@
-
 //
-// 设计变量 / 断点
+// 设计变量 / 断点 / 光学质感混入
 //
 
 // 断点
@@ -20,13 +19,16 @@ $bp-small: 620px;
   }
 }
 
-// 玻璃层基础（供 style.scss 复用）
-@mixin glass-surface($blur: 20px, $alpha: 0.07) {
-  background: linear-gradient(160deg, rgba(255, 255, 255, $alpha + 0.04), rgba(255, 255, 255, $alpha - 0.03));
-  backdrop-filter: blur($blur) saturate(160%);
-  -webkit-backdrop-filter: blur($blur) saturate(160%);
+// 液态玻璃基础层
+@mixin glass-surface($blur: 22px, $alpha: 0.08) {
+  background:
+    linear-gradient(158deg, rgba(255, 255, 255, $alpha + 0.03), rgba(255, 255, 255, $alpha - 0.04) 48%, rgba(255, 255, 255, $alpha - 0.01)),
+    var(--glass-tint);
+  backdrop-filter: blur($blur) saturate(185%);
+  -webkit-backdrop-filter: blur($blur) saturate(185%);
 }
 
+// 细微折射渐变描边
 @mixin gradient-border {
   position: relative;
   &::after {
@@ -36,19 +38,23 @@ $bp-small: 620px;
     border-radius: inherit;
     padding: 1px;
     pointer-events: none;
-    background: linear-gradient(150deg,
-      rgba(255, 255, 255, 0.5),
-      rgba(255, 255, 255, 0.06) 35%,
-      rgba(255, 255, 255, 0) 55%,
-      rgba(34, 211, 238, 0.35));
+    background: linear-gradient(
+      148deg,
+      rgba(255, 255, 255, 0.44),
+      rgba(255, 255, 255, 0.08) 32%,
+      rgba(255, 255, 255, 0.02) 56%,
+      var(--accent-border) 88%,
+      var(--accent-2-soft)
+    );
     -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
   }
 }
 
+// 星雾展示渐变文字
 @mixin gradient-text {
-  background: linear-gradient(120deg, #ffffff 15%, var(--accent) 58%, var(--accent-2));
+  background: linear-gradient(122deg, #ffffff 18%, var(--accent) 62%, var(--accent-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

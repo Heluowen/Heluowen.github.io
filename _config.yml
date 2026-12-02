@@ -11,11 +11,14 @@ description: 大学生 · 写点代码，做点好玩的东西
 # 首屏更详细的一段自我介绍
 intro: 我叫河洛温，偶尔会在这折腾一切让我好奇的东西。这里放着我的项目和随笔。
 
-# 头像地址（想换成本地图片就写 /images/avatar.jpg）
-avatar: /images/avatar.jpg
+# 头像地址（保留了原图 /images/avatar.jpg，当前使用透明底精修版）
+avatar: /images/avatar.png
 
 # GitHub 用户名：项目卡片、star 自动刷新、页脚链接都基于它
 github_username: Heluowen
+
+# 首屏状态小胶囊（留空则不显示）
+status: 正在折腾 cs-mcp & 4K 音游
 
 # 首屏技能 / 兴趣小标签
 skills:
@@ -30,16 +33,38 @@ skills:
 # 外观
 #
 appearance:
-  accent: "#22d3ee"        # 主色（青）
-  accent_alt: "#a855f7"    # 副色（紫）
+  accent: "#7dd3fc"        # 主色（星雾冰蓝）
+  accent_alt: "#c084fc"    # 副色（丁香星紫）
   background:
     # 背景图地址：把图片放进 images/backgrounds/，这里写 /images/backgrounds/文件名
     # 留空则使用默认的星云渐变
     image: /images/backgrounds/bg0.jpg
-    overlay: 30            # 图片上方的压暗遮罩浓度 0-90
+    overlay: 28            # 图片上方的压暗遮罩浓度 0-90
     blur: 0                # 背景图模糊程度 0-24（单位 px）
+    # 背景画廊预设（可在右下角「背景与氛围」面板一键切换）
+    presets:
+      - name: 默认插画
+        image: /images/backgrounds/bg0.jpg
+        overlay: 28
+        accent: "#7dd3fc"
+        accent_alt: "#c084fc"
+      - name: 星夜天台
+        image: /images/backgrounds/bg-starry.jpg
+        overlay: 22
+        accent: "#93c5fd"
+        accent_alt: "#a5b4fc"
+      - name: 暮色海风
+        image: /images/backgrounds/bg-twilight.jpg
+        overlay: 26
+        accent: "#f9a8d4"
+        accent_alt: "#c4b5fd"
+      - name: 星云极光
+        image: ""
+        overlay: 0
+        accent: "#7dd3fc"
+        accent_alt: "#c084fc"
   glass:
-    blur: 25               # 毛玻璃模糊半径
+    blur: 26               # 毛玻璃模糊半径
     opacity: 6             # 玻璃层白色透明度（百分比，越大越不透明）
   motion: true             # 关掉后停用滚动入场 / 视差 / 悬浮倾斜动画
 
