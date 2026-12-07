@@ -5,7 +5,28 @@
 # 页面加载后会由 assets/js/site.js 调 GitHub API 自动刷新；
 # 想关掉刷新就把 _config.yml 里的 projects.refresh 改成 false。
 #
-# featured: true 用青色高亮这张卡，用来突出重点。
+# featured: true 用高亮大卡展示（Bento 网格跨 4 列），用来突出重点。
+
+- name: SilverPalace Toolkit
+  repo: SilverPalace-Toolkit
+  description: 《白银之城》纯本地离线桌面破幕（抽卡）分析与侦探手账：PySide6 液银 Fluent 界面、原生 QPainter 图表、50,000 次蒙特卡洛评估与 Ed25519 强制验签更新。
+  language: Python
+  color: "#3572A5"
+  stars: 0
+  forks: 0
+  updated: 2026-12-06
+  tags: [PySide6, 桌面端, 抽卡分析, Ed25519]
+  featured: true
+
+- name: StellaSora Gacha Analyzer
+  repo: StellaSora-Gacha-Analyzer
+  description: 《星塔旅人》离线视觉 OCR 抽卡分析仪：160/120 双轨保底追踪、全量 147 张官方头像、蒙特卡洛欧非评估与星夜 Bento 战报长图。
+  language: Python
+  color: "#3572A5"
+  stars: 0
+  forks: 0
+  updated: 2026-12-04
+  tags: [PySide6, RapidOCR, 抽卡分析]
 
 - name: Token Dashboard
   repo: astrbot_plugin_token_dashboard
@@ -16,7 +37,6 @@
   forks: 1
   updated: 2026-11-03
   tags: [AstrBot, 插件, Token 统计]
-  featured: true
 
 - name: CS-MCP
   repo: cs-mcp
@@ -30,13 +50,13 @@
 
 - name: Campus Life Tools
   repo: Campus_Life_Tools
-  description: 校园电费一键充值 + 燃气余额查询与自动推送，附带一个本地网页面板。
+  description: 宿舍电费 + 燃气余额监控套件：SQLite 长期归档、室友 AA 账单导出、Windows 系统托盘与本地 Web 控制中心。
   language: Python
   color: "#3572A5"
   stars: 0
   forks: 0
-  updated: 2026-11-24
-  tags: [校园, 自动化, 电费, 燃气]
+  updated: 2026-11-29
+  tags: [校园, 自动化, SQLite, 系统托盘]
 
 - name: 4K Otogeme
   repo: 4K-otogeme
@@ -60,11 +80,11 @@
 
 - name: Heluowen.github.io
   repo: Heluowen.github.io
-  description: 就是你现在看到的这个主页，Jekyll + 深色毛玻璃，背景图可换。
+  description: 就是你现在看到的这个主页，Jekyll + 星雾液态玻璃，带归档、命令搜索与可换壁纸画廊。
   language: SCSS
   color: "#c6538c"
   stars: 0
   forks: 0
-  updated: 2026-11-27
+  updated: 2026-12-07
   tags: [Jekyll, GitHub Pages, 主页]
   url: https://heluowen.github.io

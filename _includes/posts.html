@@ -9,7 +9,7 @@
 
       {% if site.posts.size > 0 %}
       <div class="grid grid--posts">
-        {% for post in site.posts limit: 10 %}
+        {% for post in site.posts limit: 7 %}
         <a class="card post-card{% if forloop.first %} post-card--latest{% endif %} reveal" href="{{ site.baseurl }}{{ post.url }}">
           <div class="post-card__top">
             <time class="post-card__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
