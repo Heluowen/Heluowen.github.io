@@ -9,13 +9,13 @@
 
 - name: SilverPalace Toolkit
   repo: SilverPalace-Toolkit
-  description: 《白银之城》纯本地离线桌面破幕（抽卡）分析与侦探手账：PySide6 液银 Fluent 界面、原生 QPainter 图表、50,000 次蒙特卡洛评估与 Ed25519 强制验签更新。
+  description: 《白银之城》离线优先桌面破幕手账（v1.0.2）：PySide6 液银界面、公测定向 HTTPS 代理全分页同步、新手池防丢补录、50,000 次蒙特卡洛评估与 Ed25519 强制验签更新。
   language: Python
   color: "#3572A5"
   stars: 0
   forks: 0
-  updated: 2026-12-06
-  tags: [PySide6, 桌面端, 抽卡分析, Ed25519]
+  updated: 2026-12-16
+  tags: [PySide6, 桌面端, 定向代理, Ed25519]
   featured: true
 
 - name: StellaSora Gacha Analyzer
@@ -85,6 +85,6 @@
   color: "#c6538c"
   stars: 0
   forks: 0
-  updated: 2026-12-07
+  updated: 2026-12-16
   tags: [Jekyll, GitHub Pages, 主页]
   url: https://heluowen.github.io
