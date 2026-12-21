@@ -9,13 +9,13 @@
 
 - name: SilverPalace Toolkit
   repo: SilverPalace-Toolkit
-  description: 《白银之城》离线优先桌面破幕手账（v1.0.2）：PySide6 液银界面、公测定向 HTTPS 代理全分页同步、新手池防丢补录、50,000 次蒙特卡洛评估与 Ed25519 强制验签更新。
+  description: 《白银之城》离线优先桌面破幕手账（v1.0.6）：国服/国际服全大区定向代理同步、五维欧气雷达、全量公测图标词典，内存临时 CA 与 Ed25519 强制验签安全加固。
   language: Python
   color: "#3572A5"
-  stars: 0
+  stars: 3
   forks: 0
-  updated: 2026-12-16
-  tags: [PySide6, 桌面端, 定向代理, Ed25519]
+  updated: 2026-12-21
+  tags: [PySide6, 国服/国际服, 定向代理, Ed25519]
   featured: true
 
 - name: StellaSora Gacha Analyzer
@@ -50,13 +50,13 @@
 
 - name: Campus Life Tools
   repo: Campus_Life_Tools
-  description: 宿舍电费 + 燃气余额监控套件：SQLite 长期归档、室友 AA 账单导出、Windows 系统托盘与本地 Web 控制中心。
+  description: 宿舍电费 + 燃气余额监控套件：SQLite 5 模块 CRUD 管理中心、长周期趋势图、室友 AA 账单、Windows 系统托盘与本地 Web 控制中心。
   language: Python
   color: "#3572A5"
   stars: 0
   forks: 0
-  updated: 2026-11-29
-  tags: [校园, 自动化, SQLite, 系统托盘]
+  updated: 2026-12-18
+  tags: [校园, SQLite, CRUD, 系统托盘]
 
 - name: 4K Otogeme
   repo: 4K-otogeme
@@ -85,6 +85,6 @@
   color: "#c6538c"
   stars: 0
   forks: 0
-  updated: 2026-12-16
+  updated: 2026-12-21
   tags: [Jekyll, GitHub Pages, 主页]
   url: https://heluowen.github.io
