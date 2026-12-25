@@ -9,12 +9,12 @@
 
 - name: SilverPalace Toolkit
   repo: SilverPalace-Toolkit
-  description: 《白银之城》离线优先桌面破幕手账（v1.0.6）：国服/国际服全大区定向代理同步、五维欧气雷达、全量公测图标词典，内存临时 CA 与 Ed25519 强制验签安全加固。
+  description: 《白银之城》离线优先桌面破幕手账（v1.0.8）：国服/国际服全大区定向代理同步、五维欧气雷达、6 类捕获诊断，内存临时 CA 与 Ed25519 强制验签安全加固。
   language: Python
   color: "#3572A5"
-  stars: 3
+  stars: 5
   forks: 0
-  updated: 2026-12-21
+  updated: 2026-12-24
   tags: [PySide6, 国服/国际服, 定向代理, Ed25519]
   featured: true
 
@@ -70,13 +70,13 @@
 
 - name: Cloud Computing Lab
   repo: cloud-computing-lab
-  description: 云计算课程的实验项目集合。
+  description: 云计算课程实验与多容器 Web 集群（Flask + MySQL + Redis + Nginx + Loki/Promtail/Grafana），支持三种负载均衡策略实测。
   language: Python
   color: "#3572A5"
   stars: 0
   forks: 0
-  updated: 2026-11-27
-  tags: [课程实验, 云服务]
+  updated: 2026-12-24
+  tags: [Docker, 负载均衡, 课程实验, 云服务]
 
 - name: Heluowen.github.io
   repo: Heluowen.github.io
@@ -85,6 +85,6 @@
   color: "#c6538c"
   stars: 0
   forks: 0
-  updated: 2026-12-21
+  updated: 2026-12-25
   tags: [Jekyll, GitHub Pages, 主页]
   url: https://heluowen.github.io
